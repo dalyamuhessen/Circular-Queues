@@ -1,23 +1,74 @@
 # Stack & Queue — Data Structures in Python
 
 Two classic data structure implementations in pure Python.
+
 ---
+
 ## 📁 Files
+
 | File | Description |
 |------|-------------|
 | `circular_queue.py` | Fixed-size circular queue using an array |
 | `valid_brackets.py` | Bracket validation using a stack |
 
 ---
+
 ## 1. Circular Queue
+
 ### What is it?
 A **circular queue** (ring buffer) is a fixed-size queue where the end wraps around to the beginning, reusing empty slots left by dequeued elements — no wasted space.
+
 ```
 Initial (k=5):  [ 0, 0, 0, 0, 0 ]
 After enQueue(1,2,3):  [ 1, 2, 3, 0, 0 ]  head=0, count=3
 After deQueue():       [ _, 2, 3, 0, 0 ]  head=1, count=2
 After enQueue(4,5,6):  [ 6, 2, 3, 4, 5 ]  ← wraps around!
 ```
+
+### How it works internally
+
+| Variable | Role |
+|----------|------|
+| `self.queue` | Fixed-size array of length `k` |
+| `self.head` | Index of the front element |
+| `self.count` | Number of elements currently stored |
+| `self.capacity` | Maximum size `k` |
+
+The **tail index** is always computed as:
+```
+tail = (head + count) % capacity
+```
+This is what makes it circular — the `%` wraps the index back to 0.
+
+### API
+
+| Method | Description | Returns |
+|--------|-------------|---------|
+| `__init__(k)` | Create queue of size `k` | — |
+| `enQueue(value)` | Add value to the rear | `True` / `False` if full |
+| `deQueue()` | Remove front element | `True` / `False` if empty |
+| `Front()` | Peek at front element | value or `-1` if empty |
+| `Rear()` | Peek at rear element | value or `-1` if empty |
+| `isEmpty()` | Check if queue is empty | `True` / `False` |
+| `isFull()` | Check if queue is full | `True` / `False` |
+
+### Usage
+
+```python
+obj = MyCircularQueue(3)
+
+obj.enQueue(1)   # True  → queue: [1]
+obj.enQueue(2)   # True  → queue: [1, 2]
+obj.enQueue(3)   # True  → queue: [1, 2, 3]
+obj.enQueue(4)   # False → queue is full
+
+obj.Front()      # 1
+obj.Rear()       # 3
+
+obj.deQueue()    # True  → queue: [2, 3]
+obj.enQueue(4)   # True  → queue: [2, 3, 4]  (slot reused!)
+```
+
 ### Complexity
 
 | Operation | Time | Space |
@@ -41,7 +92,9 @@ Given a string of brackets, determine if every opening bracket has a matching cl
 ```
 
 ### How it works
-Uses a **stack** — last-in, first-out "LIFO": 
+
+Uses a **stack** — last-in, first-out:
+
 ```
 char = '('  → push to stack        stack: ['(']
 char = '['  → push to stack        stack: ['(', '[']
@@ -49,16 +102,20 @@ char = ']'  → pop '[', matches ']' stack: ['(']
 char = ')'  → pop '(', matches ')' stack: []
 → stack empty = True ✅
 ```
+
 The mapping dictionary `bracket` pairs every opener with its closer:
 ```python
 bracket = {'(': ')', '{': '}', '[': ']'}
 ```
+
 ### Logic flow
+
 ```
 for each char:
     if char is an opener  → push onto stack
     if char is a closer   → pop from stack and check if it matches
                             if no match (or stack empty) → return False
+
 after loop:
     stack empty → True  (all brackets matched)
     stack not empty → False  (unclosed openers remain)
@@ -85,3 +142,18 @@ sol.isValid("")          # True  (empty string is valid)
 | Worst case | O(n) | O(n) — all openers, no closers |
 
 ---
+
+## Key Concepts Summary
+
+| Concept | Circular Queue | Valid Brackets |
+|---------|---------------|----------------|
+| Data structure | Queue (FIFO) | Stack (LIFO) |
+| Underlying storage | Fixed array | Dynamic list |
+| Core trick | `% capacity` for wrap-around | Dict maps opener → closer |
+| Edge case | Full / empty checks | Empty stack before pop |
+
+---
+
+## Requirements
+
+- Python 3.x (no external libraries needed)
