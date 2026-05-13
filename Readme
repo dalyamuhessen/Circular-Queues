@@ -1,0 +1,87 @@
+# Stack & Queue — Data Structures in Python
+
+Two classic data structure implementations in pure Python.
+---
+## 📁 Files
+| File | Description |
+|------|-------------|
+| `circular_queue.py` | Fixed-size circular queue using an array |
+| `valid_brackets.py` | Bracket validation using a stack |
+
+---
+## 1. Circular Queue
+### What is it?
+A **circular queue** (ring buffer) is a fixed-size queue where the end wraps around to the beginning, reusing empty slots left by dequeued elements — no wasted space.
+```
+Initial (k=5):  [ 0, 0, 0, 0, 0 ]
+After enQueue(1,2,3):  [ 1, 2, 3, 0, 0 ]  head=0, count=3
+After deQueue():       [ _, 2, 3, 0, 0 ]  head=1, count=2
+After enQueue(4,5,6):  [ 6, 2, 3, 4, 5 ]  ← wraps around!
+```
+### Complexity
+
+| Operation | Time | Space |
+|-----------|------|-------|
+| `enQueue` | O(1) | O(1) |
+| `deQueue` | O(1) | O(1) |
+| `Front` / `Rear` | O(1) | O(1) |
+| Overall space | — | O(k) |
+
+---
+
+## 2. Valid Brackets
+
+### What is it?
+Given a string of brackets, determine if every opening bracket has a matching closing bracket in the correct order.
+
+```
+"([]{})"  →  True  ✅
+"([)]"    →  False ❌
+"{[]"     →  False ❌
+```
+
+### How it works
+Uses a **stack** — last-in, first-out "LIFO": 
+```
+char = '('  → push to stack        stack: ['(']
+char = '['  → push to stack        stack: ['(', '[']
+char = ']'  → pop '[', matches ']' stack: ['(']
+char = ')'  → pop '(', matches ')' stack: []
+→ stack empty = True ✅
+```
+The mapping dictionary `bracket` pairs every opener with its closer:
+```python
+bracket = {'(': ')', '{': '}', '[': ']'}
+```
+### Logic flow
+```
+for each char:
+    if char is an opener  → push onto stack
+    if char is a closer   → pop from stack and check if it matches
+                            if no match (or stack empty) → return False
+after loop:
+    stack empty → True  (all brackets matched)
+    stack not empty → False  (unclosed openers remain)
+```
+
+### Usage
+
+```python
+sol = Solution()
+
+sol.isValid("()")        # True
+sol.isValid("()[]{}")    # True
+sol.isValid("(]")        # False
+sol.isValid("([)]")      # False
+sol.isValid("{[]}")      # True
+sol.isValid("")          # True  (empty string is valid)
+```
+
+### Complexity
+
+| | Time | Space |
+|--|------|-------|
+| Best case | O(1) | O(1) — mismatch on first char |
+| Worst case | O(n) | O(n) — all openers, no closers |
+
+---
